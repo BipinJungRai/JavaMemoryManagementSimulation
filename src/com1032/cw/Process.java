@@ -1,64 +1,80 @@
 package com1032.cw;
 
-
 import java.util.ArrayList;
 import java.util.List;
 
 public class Process {
-	
-	private int pid = 0; // the id of the process
-	private SegmentTable segmentTable;
-	
-	public Process (String processString) {
-		pid ++;
-		ArrayList<Segment> segmentList = new ArrayList<Segment>();
-		
-		//Parser Examples
-		Parser P = new Parser();
-		ArrayList<String>[] list = P.parseInputString(processString);
-		
-		
-		for(int id = 1; id < list.length; id++) {
-			int segmentSize = Integer.valueOf(list[id].get(0));
-			Segment segment = new Segment(id, segmentSize);
-			segmentList.add(segment);
-		}
-		
-		segmentTable = new SegmentTable(segmentList);
-		
-	}
+    private static int pidCounter = 0;
+    private int pid;
+    private List<Segment> segments;
 
-	/**
-	 * 
-	 * @param segments the list of segments that belong to teh process
-	 */
-	public void resize(String segments) {
-		
-	}
-	
-	/**
-	 * TODO: return the segment with the input ID
-	 * @param id is the segment ID of the process
-	 */
-	public Segment getSegment(int id) {
-		
-		Segment s = null;
-		
-		return s;
-		
-	}
-	
+    public Process(String processString) {
+        pid = ++pidCounter;
+        segments = new ArrayList<>();
 
-	/**
-	 * to print the details of segments of the process
-	 */
-	public void segmentTable() {
-		
-	}
-	/**
-	 * output the details of the process, which includes process Id and segment details
-	 */
-	public String toString() {
-		return "Process and its segments details";
-	}
+        Parser parser = new Parser();
+        ArrayList<String>[] list = parser.parseInputString(processString);
+
+        for (int id = 1; id < list.length; id++) {
+            int segmentSize = Integer.parseInt(list[id].get(0));
+            Segment segment = new Segment(id, segmentSize, pid);
+            segments.add(segment);
+        }
+    }
+
+    public int getPid() {
+        return pid;
+    }
+
+    public List<Segment> getSegments() {
+        return segments;
+    }
+
+    public void resize(String resizeString) {
+      Parser parser = new Parser();
+      ArrayList<String>[] list = parser.parseInputString(resizeString);
+
+      for (int id = 1; id < list.length; id++) {
+          int sizeAdjustment = Integer.parseInt(list[id].get(0));
+          Segment segment = getSegment(id);
+          if (segment != null) {
+              int newSize = segment.getSize() + sizeAdjustment;
+              if (newSize < 0) {
+                  System.out.println("Invalid resize operation. New size is less than zero.");
+              } else if (newSize == 0) {
+                  segments.remove(segment);
+                  System.out.println("Resized Segment " + segment.getId() + " in Process " + getPid() + " (removed).");
+              } else {
+                  segment.setSize(newSize);
+                  System.out.println("Resized Segment " + segment.getId() + " in Process " + getPid());
+              }
+          } else {
+              System.out.println("Segment " + id + " not found in Process " + getPid());
+          }
+      }
+  }
+
+
+
+    public Segment getSegment(int id) {
+        for (Segment segment : segments) {
+            if (segment.getId() == id) {
+                return segment;
+            }
+        }
+        return null;
+    }
+
+    public void segmentTable() {
+        System.out.println("Segment Table for Process " + pid + ":");
+        for (Segment segment : segments) {
+            System.out.println(segment.toString());
+        }
+        System.out.println();
+    }
+
+    @Override
+    public String toString() {
+        return "Process " + pid;
+    }
 }

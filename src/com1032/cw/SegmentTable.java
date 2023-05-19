@@ -1,32 +1,22 @@
 package com1032.cw;
 
-
 import java.util.ArrayList;
-
-/**
- * This class defines the Segment Table of a Process.
- * TODO: this class is incomplete
- */
+import java.util.List;
 
 public class SegmentTable {
-	
-	private ArrayList<Segment> segments;
-	
-	/*
-	 * Constructor of SegmentTable
-	 */
-	public SegmentTable(ArrayList<Segment> seg) {
-		this.segments = seg;
-		
-	}
-	
-	
-	/*
-	 * display the details of all of the segments in the table
-	 */
-	public String toString() {
+    private List<Segment> segments;
 
-		return "Segment table details: ";
-	}
+    public SegmentTable(List<Segment> seg) {
+        this.segments = seg;
+    }
 
+    @Override
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Segment Table Details:\n");
+        for (Segment segment : segments) {
+            sb.append(segment.toString()).append("\n");
+        }
+        return sb.toString();
+    }
 }

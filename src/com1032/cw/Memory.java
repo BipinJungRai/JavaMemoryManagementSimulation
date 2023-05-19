@@ -1,82 +1,109 @@
 package com1032.cw;
 
+import java.util.ArrayList;
+import java.util.List;
 
-//The Memory Class 
 public class Memory {
+    private int OSsize;
+    private int total_size;
+    private List<Segment> allocatedSegments;
 
-	/**
-	 * Declare private variables and use the following methods and new methods
-	 * to access them
-	 */
-	private int OSsize;
-	private int total_size;
-
-	
-	/**
-	 * Main Memory Constructor 
-	 * @param size is total memory size 
-	 */
-	public Memory(int size, int os_size) {
-		//TODO: this function is to be updated
-		this.total_size = size;
-		OSsize = os_size;
-
-	}
-	
-	/**
-	 * Allocate a process to the memory
-	 * @param process, a process to be allocated to the memory
-	 * @return return 1 if successful, -1 otherwise with an error message
-	 */
-	public int allocate(Process process) {
-				
-		// make sure segments of a process are only allocated to the memory once
-		// i.e, only allocate segments that aren't loaded in the memory
-
-       return 1;
-	}
-	/**
-	 * add a segment of the process to the memory
-	 * @param p the process with the segment 
-	 * @param seg the segment to be allocated
-	 */
-	public void allocate(Process p, Segment seg) {
-		
-	}
-	/**
-	 * remove a segment of the process from the memory
-	 * @param p the process with the segment 
-	 * @param seg the segment to be removed from the main memory
-	 */
-	public int deallocate(Process p, Segment seg) {
-		
-		return 1;
-	}
-    	
-	/**
-	 * Deallocate memory allocated to this process
-	 * @param process the process to be deallocated
-	 * @return return 1 if successful, -1 otherwise with an error message
-	 */
-	public int deallocate(Process process) {
-		
-		
-		return 1;
-	}
-	/**
-	 * the process p will be updated
-	 * @param p the input process to be updated/resized
-	 * @return return 1 if successful, -1 otherwise with an error message
-	 */
-	public int resizeProcess (Process p) {
-		return 1;
-	}
-    /**
-     * function to display the state of memory to the console
-     */
-    public void memoryState() {
-
-        System.out.println("Memory State: (to be completed)\n");
+    public Memory(int size, int os_size) {
+        total_size = size;
+        OSsize = os_size;
+        allocatedSegments = new ArrayList<>();
     }
-	
+
+    public int allocate(Process process) {
+        for (Segment segment : process.getSegments()) {
+            if (isSegmentAllocated(segment)) {
+                System.out.println(
+                        "Segment " + segment.getId() + " of process " + process.getPid() + " is already allocated.");
+                continue;
+            }
+            if (isSegmentSizeAvailable(segment.getSize())) {
+                allocatedSegments.add(segment);
+                System.out.println("Allocated Segment " + segment.getId() + " of process " + process.getPid()
+                        + " to main memory.");
+            } else {
+                System.out.println("Not enough free memory to allocate Segment " + segment.getId() + " of process "
+                        + process.getPid() + ".");
+            }
+        }
+        return 1;
+    }
+    
+    public void allocateSegment(Process process, Segment segment) {
+        if (isSegmentAllocated(segment)) {
+            System.out.println(
+                    "Segment " + segment.getId() + " of process " + process.getPid() + " is already allocated.");
+            return;
+        }
+        if (isSegmentSizeAvailable(segment.getSize())) {
+            allocatedSegments.add(segment);
+            System.out.println(
+                    "Allocated Segment " + segment.getId() + " of process " + process.getPid() + " to main memory.");
+        } else {
+            System.out.println("Not enough free memory to allocate Segment " + segment.getId() + " of process "
+                    + process.getPid() + ".");
+        }
+    }
+
+    public void deallocate(Process process) {
+        allocatedSegments.removeIf(segment -> segment.getPid() == process.getPid());
+        System.out.println("Deallocated all segments of process " + process.getPid() + " from main memory.");
+    }
+
+    public void deallocate(Process process, Segment segment) {
+        if (isSegmentAllocated(segment)) {
+            allocatedSegments.remove(segment);
+            System.out.println("Deallocated Segment " + segment.getId() + " of process " + process.getPid()
+                    + " from main memory.");
+        } else {
+            System.out.println("Segment " + segment.getId() + " of process " + process.getPid()
+                    + " is not allocated in main memory.");
+        }
+  }
+
+    // this method should be Resizing segments of a process. The first allocation of
+    // a process creates a baseline,
+    // and all other calls to the process will add or remove memory from the
+    // segments.
+    public void resize(Process process, String resizeString) {
+        process.resize(resizeString);
+        allocatedSegments.removeIf(segment -> segment.getPid() == process.getPid() && segment.getSize() == 0);
+    }
+
+  public void memoryState() {
+      System.out.println("Memory State:");
+      System.out.println("Total Memory: " + total_size + " bytes");
+      System.out.println("OS Reserved Memory: " + OSsize + " bytes");
+      for (Segment segment : allocatedSegments) {
+          System.out.println(segment.toString());
+      }
+      System.out.println();
+  }
+
+    private boolean isSegmentAllocated(Segment segment) {
+        for (Segment allocatedSegment : allocatedSegments) {
+            if (allocatedSegment.getId() == segment.getId() && allocatedSegment.getPid() == segment.getPid()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isSegmentSizeAvailable(int size) {
+        int allocatedMemory = getAllocatedMemory();
+        int freeMemory = total_size - allocatedMemory;
+        return size <= freeMemory;
+    }
+
+    private int getAllocatedMemory() {
+        int allocatedMemory = 0;
+        for (Segment segment : allocatedSegments) {
+            allocatedMemory += segment.getSize();
+        }
+        return allocatedMemory;
+    }
 }
