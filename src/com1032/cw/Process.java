@@ -6,11 +6,11 @@ import java.util.List;
 public class Process {
     private static int pidCounter = 0; 
     private int pid; 
-    private List<Segment> segments; 
+    private SegmentTable segmentTable; 
 
     public Process(String processString) {
         pid = ++pidCounter; 
-        segments = new ArrayList<>(); 
+        List<Segment> segments = new ArrayList<>(); 
 
         Parser parser = new Parser();
         ArrayList<String>[] list = parser.parseInputString(processString);
@@ -21,6 +21,7 @@ public class Process {
             Segment segment = new Segment(id, segmentSize, pid);
             segments.add(segment);
         }
+        segmentTable = new SegmentTable(segments);
     }
 
     /**
@@ -38,7 +39,7 @@ public class Process {
      * @return The list of segments
      */
     public List<Segment> getSegments() {
-        return segments;
+        return segmentTable.getSegments();
     }
 
     /**
@@ -60,7 +61,7 @@ public class Process {
                   System.out.println("Invalid resize operation. New size is less than zero.");
               } else if (newSize == 0) {
                   segment.setBase(0);  // set base to 0 when deallocating
-                  segments.remove(segment);
+                  getSegments().remove(segment);
                   System.out.println("Resized Segment " + segment.getId() + " in Process " + getPid() + " (removed).");
               } else {
                   segment.setSize(newSize);
@@ -80,7 +81,7 @@ public class Process {
      * @return The segment object, or null if not found
      */
     public Segment getSegment(int id) {
-        for (Segment segment : segments) {
+        for (Segment segment : getSegments()) {
             if (segment.getId() == id) {
                 return segment;
             }
@@ -92,11 +93,8 @@ public class Process {
      * Prints the segment table for the process, displaying information about each segment.
      */
     public void segmentTable() {
-        System.out.println("Segment Table for Process " + pid + ":");
-        for (Segment segment : segments) {
-            System.out.println(segment.toString());
-        }
-        System.out.println();
+   
+        System.out.println(segmentTable.toString());
     }
 
     @Override

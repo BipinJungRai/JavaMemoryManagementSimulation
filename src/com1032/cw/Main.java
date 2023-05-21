@@ -42,6 +42,7 @@ public class Main {
         System.out.println("Resizing Process " + p1.toString());
         memory.resize(p1, "10, -100, 20, -10");
         memory.memoryState();
+        
         p1.segmentTable();
 
         // Deallocate segment [P1, S0]
@@ -57,6 +58,8 @@ public class Main {
         System.out.println("+ State Before");
         memory.deallocate(p1);
         memory.memoryState();
+        
+        p1.segmentTable();
 
         System.out.println("End Component B.1");
         
