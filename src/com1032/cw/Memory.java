@@ -1,7 +1,10 @@
 package com1032.cw;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Iterator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class Memory {
     private int OSsize;
@@ -21,22 +24,25 @@ public class Memory {
      * @return 1 indicating successful allocation.
      */
     public int allocate(Process process) {
-        for (Segment segment : process.getSegments()) {
-            if (isSegmentAllocated(segment)) {
-                System.out.println(
-                        "Segment " + segment.getId() + " of process " + process.getPid() + " is already allocated.");
-                continue;
-            }
-            if (isSegmentSizeAvailable(segment.getSize())) {
-                allocatedSegments.add(segment);
-                System.out.println("Allocated Segment " + segment.getId() + " of process " + process.getPid()
-                        + " to main memory.");
-            } else {
-                System.out.println("Not enough free memory to allocate Segment " + segment.getId() + " of process "
-                        + process.getPid() + ".");
-            }
-        }
-        return 1;
+      int nextBaseAddress = getAllocatedMemory() + OSsize;
+      for (Segment segment : process.getSegments()) {
+          if (isSegmentAllocated(segment)) {
+              System.out.println(
+                      "Segment " + segment.getId() + " of process " + process.getPid() + " is already allocated.");
+              continue;
+          }
+          if (isSegmentSizeAvailable(segment.getSize())) {
+              segment.setBase(nextBaseAddress);
+              allocatedSegments.add(segment);
+              System.out.println("Allocated Segment " + segment.getId() + " of process " + process.getPid()
+                      + " to main memory at base address " + segment.getBase() + ".");
+              nextBaseAddress += segment.getSize();
+          } else {
+              System.out.println("Not enough free memory to allocate Segment " + segment.getId() + " of process "
+                      + process.getPid() + ".");
+          }
+      }
+      return 1;
     }
     
     /**
@@ -46,20 +52,22 @@ public class Memory {
      * @param segment The segment to be allocated.
      */
     public void allocateSegment(Process process, Segment segment) {
-        if (isSegmentAllocated(segment)) {
-            System.out.println(
-                    "Segment " + segment.getId() + " of process " + process.getPid() + " is already allocated.");
-            return;
-        }
-        if (isSegmentSizeAvailable(segment.getSize())) {
-            allocatedSegments.add(segment);
-            System.out.println(
-                    "Allocated Segment " + segment.getId() + " of process " + process.getPid() + " to main memory.");
-        } else {
-            System.out.println("Not enough free memory to allocate Segment " + segment.getId() + " of process "
-                    + process.getPid() + ".");
-        }
-    }
+      int nextBaseAddress = getAllocatedMemory() + OSsize;
+      if (isSegmentAllocated(segment)) {
+          System.out.println(
+                  "Segment " + segment.getId() + " of process " + process.getPid() + " is already allocated.");
+          return;
+      }
+      if (isSegmentSizeAvailable(segment.getSize())) {
+          segment.setBase(nextBaseAddress);
+          allocatedSegments.add(segment);
+          System.out.println(
+                  "Allocated Segment " + segment.getId() + " of process " + process.getPid() + " to main memory at base address " + segment.getBase() + ".");
+      } else {
+          System.out.println("Not enough free memory to allocate Segment " + segment.getId() + " of process "
+                  + process.getPid() + ".");
+      }
+  }
 
     /**
      * Deallocates all segments of a process from the memory.
@@ -67,9 +75,18 @@ public class Memory {
      * @param process The process to deallocate.
      */
     public void deallocate(Process process) {
-        allocatedSegments.removeIf(segment -> segment.getPid() == process.getPid());
-        System.out.println("Deallocated all segments of process " + process.getPid() + " from main memory.");
-    }
+      List<Segment> segmentsToDeallocate = allocatedSegments.stream()
+          .filter(segment -> segment.getPid() == process.getPid())
+          .collect(Collectors.toList());
+
+      for (Segment segment : segmentsToDeallocate) {
+          System.out.println("Deallocating Segment " + segment.getId() + " of process " + process.getPid()
+                  + " from main memory. Segment was located at base address " + segment.getBase() + ".");
+          segment.setBase(0);  // reset base address
+          allocatedSegments.remove(segment);
+      }
+  }
+
 
     /**
      * Deallocates a specific segment of a process from the memory.
@@ -78,15 +95,17 @@ public class Memory {
      * @param segment The segment to be deallocated.
      */
     public void deallocate(Process process, Segment segment) {
-        if (isSegmentAllocated(segment)) {
-            allocatedSegments.remove(segment);
-            System.out.println("Deallocated Segment " + segment.getId() + " of process " + process.getPid()
-                    + " from main memory.");
-        } else {
-            System.out.println("Segment " + segment.getId() + " of process " + process.getPid()
-                    + " is not allocated in main memory.");
-        }
+      if (isSegmentAllocated(segment)) {
+          System.out.println("Deallocating Segment " + segment.getId() + " of process " + process.getPid()
+                  + " from main memory. Segment was located at base address " + segment.getBase() + ".");
+          segment.setBase(0);  // reset base address
+          allocatedSegments.remove(segment);
+      } else {
+          System.out.println("Segment " + segment.getId() + " of process " + process.getPid()
+                  + " is not allocated in main memory.");
+      }
   }
+
 
     /**
      * Resizes a process by updating its segments' sizes and removes segments with size 0.
@@ -95,9 +114,29 @@ public class Memory {
      * @param resizeString  The resize string specifying the new sizes for each segment.
      */
     public void resize(Process process, String resizeString) {
-        process.resize(resizeString);
-        allocatedSegments.removeIf(segment -> segment.getPid() == process.getPid() && segment.getSize() == 0);
-    }
+      process.resize(resizeString);
+      Iterator<Segment> iterator = allocatedSegments.iterator();
+
+      while (iterator.hasNext()) {
+          Segment segment = iterator.next();
+          if (segment.getPid() == process.getPid() && segment.getSize() == 0) {
+              segment.setBase(0);  // set base to 0 when deallocating
+              iterator.remove();   // remove the segment from allocatedSegments
+          }
+      }
+
+      // Re-calculate base addresses of the remaining segments
+      int base = OSsize;
+      for (Segment segment : allocatedSegments) {
+          if (segment.getPid() == process.getPid()) {
+              segment.setBase(base);
+              base += segment.getSize();
+          }
+      }
+  }
+
+
+
 
     /**
      * Prints the current memory state.

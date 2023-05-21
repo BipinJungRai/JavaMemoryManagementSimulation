@@ -5,13 +5,29 @@ public class Segment {
     private int size; 
     private int pid; 
     private boolean valid; 
+    private int base;
 
     public Segment(int segmentID, int size, int pid) {
-        this.id = segmentID;
-        this.size = size;
-        this.pid = pid;
-        this.valid = false; 
-    }
+      this.id = segmentID;
+      this.size = size;
+      this.pid = pid;
+      this.valid = false;
+      base = 0;
+  }
+
+  public int getBase() {
+      return base;
+  }
+
+  public void setBase(int base) {
+      if (base >= 0) {
+          this.base = base;
+          setValid(true);
+      } else {
+          setValid(false); 
+          throw new IllegalArgumentException("Base value must be non-negative");
+      }
+  }
 
     /**
      * Gets the ID of the segment.
@@ -60,8 +76,12 @@ public class Segment {
 
     @Override
     public String toString() {
-        return "Segment " + id + ": Size=" + size + " bytes, Process=" + pid + ", Valid-Invalid=" + valid;
+        return "Segment " + id + ": Base=" + base + ": Limit=" + size + " bytes, Process=" + pid + ", Valid-Invalid=" + valid;
     }
+    
+    public String toTableRow() {
+      return String.format("| %-8s | %-8s | %-14s | %-6s | %-13s |\n", id, base, size + " bytes", pid, valid);
+  }
 
     /**
      * Sets the size of the segment.

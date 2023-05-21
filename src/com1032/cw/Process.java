@@ -47,29 +47,31 @@ public class Process {
      * @param resizeString The string specifying the resize operation
      */
     public void resize(String resizeString) {
-        Parser parser = new Parser();
-        ArrayList<String>[] list = parser.parseInputString(resizeString);
+      Parser parser = new Parser();
+      ArrayList<String>[] list = parser.parseInputString(resizeString);
 
-        // Perform resizing for each segment specified in the resize string
-        for (int id = 1; id < list.length; id++) {
-            int sizeAdjustment = Integer.parseInt(list[id].get(0));
-            Segment segment = getSegment(id);
-            if (segment != null) {
-                int newSize = segment.getSize() + sizeAdjustment;
-                if (newSize < 0) {
-                    System.out.println("Invalid resize operation. New size is less than zero.");
-                } else if (newSize == 0) {
-                    segments.remove(segment);
-                    System.out.println("Resized Segment " + segment.getId() + " in Process " + getPid() + " (removed).");
-                } else {
-                    segment.setSize(newSize);
-                    System.out.println("Resized Segment " + segment.getId() + " in Process " + getPid());
-                }
-            } else {
-                System.out.println("Segment " + id + " not found in Process " + getPid());
-            }
-        }
-    }
+      // Perform resizing for each segment specified in the resize string
+      for (int id = 1; id < list.length; id++) {
+          int sizeAdjustment = Integer.parseInt(list[id].get(0));
+          Segment segment = getSegment(id);
+          if (segment != null) {
+              int newSize = segment.getSize() + sizeAdjustment;
+              if (newSize < 0) {
+                  System.out.println("Invalid resize operation. New size is less than zero.");
+              } else if (newSize == 0) {
+                  segment.setBase(0);  // set base to 0 when deallocating
+                  segments.remove(segment);
+                  System.out.println("Resized Segment " + segment.getId() + " in Process " + getPid() + " (removed).");
+              } else {
+                  segment.setSize(newSize);
+                  System.out.println("Resized Segment " + segment.getId() + " in Process " + getPid());
+              }
+          } else {
+              System.out.println("Segment " + id + " not found in Process " + getPid());
+          }
+      }
+  }
+
 
     /**
      * Gets the segment with the specified ID belonging to the process.
