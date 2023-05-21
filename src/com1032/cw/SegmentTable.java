@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class SegmentTable {
-    private List<Segment> segments;
+    private List<Segment> segments; // List to store segments
 
     public SegmentTable(List<Segment> seg) {
         this.segments = seg;

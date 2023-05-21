@@ -14,6 +14,12 @@ public class Memory {
         allocatedSegments = new ArrayList<>();
     }
 
+    /**
+     * Allocates segments of a process in the memory.
+     *
+     * @param process The process to allocate segments for.
+     * @return 1 indicating successful allocation.
+     */
     public int allocate(Process process) {
         for (Segment segment : process.getSegments()) {
             if (isSegmentAllocated(segment)) {
@@ -33,6 +39,12 @@ public class Memory {
         return 1;
     }
     
+    /**
+     * Allocates a specific segment of a process in the memory.
+     *
+     * @param process The process to allocate the segment for.
+     * @param segment The segment to be allocated.
+     */
     public void allocateSegment(Process process, Segment segment) {
         if (isSegmentAllocated(segment)) {
             System.out.println(
@@ -49,11 +61,22 @@ public class Memory {
         }
     }
 
+    /**
+     * Deallocates all segments of a process from the memory.
+     *
+     * @param process The process to deallocate.
+     */
     public void deallocate(Process process) {
         allocatedSegments.removeIf(segment -> segment.getPid() == process.getPid());
         System.out.println("Deallocated all segments of process " + process.getPid() + " from main memory.");
     }
 
+    /**
+     * Deallocates a specific segment of a process from the memory.
+     *
+     * @param process The process to deallocate the segment from.
+     * @param segment The segment to be deallocated.
+     */
     public void deallocate(Process process, Segment segment) {
         if (isSegmentAllocated(segment)) {
             allocatedSegments.remove(segment);
@@ -65,25 +88,37 @@ public class Memory {
         }
   }
 
-    // this method should be Resizing segments of a process. The first allocation of
-    // a process creates a baseline,
-    // and all other calls to the process will add or remove memory from the
-    // segments.
+    /**
+     * Resizes a process by updating its segments' sizes and removes segments with size 0.
+     *
+     * @param process       The process to resize.
+     * @param resizeString  The resize string specifying the new sizes for each segment.
+     */
     public void resize(Process process, String resizeString) {
         process.resize(resizeString);
         allocatedSegments.removeIf(segment -> segment.getPid() == process.getPid() && segment.getSize() == 0);
     }
 
+    /**
+     * Prints the current memory state.
+     */
   public void memoryState() {
       System.out.println("Memory State:");
       System.out.println("Total Memory: " + total_size + " bytes");
       System.out.println("OS Reserved Memory: " + OSsize + " bytes");
+      System.out.println("Hole: " + (total_size - getAllocatedMemory() - OSsize));
       for (Segment segment : allocatedSegments) {
           System.out.println(segment.toString());
       }
       System.out.println();
   }
 
+  /**
+   * Checks if a segment is already allocated in the memory.
+   *
+   * @param segment The segment to check.
+   * @return true if the segment is already allocated, false otherwise.
+   */
     private boolean isSegmentAllocated(Segment segment) {
         for (Segment allocatedSegment : allocatedSegments) {
             if (allocatedSegment.getId() == segment.getId() && allocatedSegment.getPid() == segment.getPid()) {
@@ -93,12 +128,23 @@ public class Memory {
         return false;
     }
 
+    /**
+     * Checks if there is enough free memory to allocate a segment of a given size.
+     *
+     * @param size The size of the segment to be allocated.
+     * @return true if there is enough free memory, false otherwise.
+     */
     private boolean isSegmentSizeAvailable(int size) {
         int allocatedMemory = getAllocatedMemory();
         int freeMemory = total_size - allocatedMemory;
         return size <= freeMemory;
     }
 
+    /**
+     * Calculates the total allocated memory in the memory.
+     *
+     * @return The total allocated memory in bytes.
+     */
     private int getAllocatedMemory() {
         int allocatedMemory = 0;
         for (Segment segment : allocatedSegments) {
