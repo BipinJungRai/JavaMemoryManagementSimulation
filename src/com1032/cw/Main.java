@@ -21,7 +21,7 @@ public class Main {
 
         // Display the segment table of process p1
         p1.segmentTable();
-
+        
         // Allocate segment [P1, S0] to the main memory
         System.out.println("Add Segment [P1, S0] to Main Memory ");
         System.out.println("+ State Before");
@@ -60,8 +60,18 @@ public class Main {
         memory.memoryState();
         
         p1.segmentTable();
-
+        
         System.out.println("End Component B.1");
+        
+     // Run memory tests on each process
+        System.out.println("Running Memory Tests:");
+        memory.runMemoryTests(p1);
+        memory.runMemoryTests(p2);
+        memory.runMemoryTests(p3);
+        
+        p1.segmentTable();
+        p2.segmentTable();
+        p3.segmentTable();
         
         } catch (Exception e) {
           // Handle any exceptions that occur

@@ -191,4 +191,26 @@ public class Memory {
         }
         return allocatedMemory;
     }
+    
+    public void runMemoryTests(Process process) throws Exception {
+      // Test 1: Check that the total memory size is a positive value.
+      System.out.println("[Test 1: Total memory size should be a positive value]");
+      System.out.println("[Total Memory Size: " + total_size + "]");
+      if (total_size <= 0) {
+          throw new Exception("Total memory size must be a positive value");
+      } else {
+          System.out.println("Test 1 complete. No errors found.");
+      }
+      
+      // Test 2: Check that the segment size is not larger than total memory size.
+      for (Segment segment : process.getSegments()) {
+          System.out.println("\n[Test 2, Segment ID " + segment.getId() + "]");
+          if (segment.getSize() > total_size) {
+              throw new IllegalArgumentException("Segment size exceeds total memory size.");
+          } else {
+              System.out.println("Test 2 complete. No errors found.");
+          }
+      }
+  }
+
 }
