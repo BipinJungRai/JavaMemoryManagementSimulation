@@ -63,6 +63,8 @@ public class Main {
         
         System.out.println("End Component B.1");
         
+        System.out.println("Start B.3");
+        
      // Run memory tests on each process
         System.out.println("Running Memory Tests:");
         memory.runMemoryTests(p1);
@@ -73,6 +75,7 @@ public class Main {
         p2.segmentTable();
         p3.segmentTable();
         
+        System.out.println("End B.3");
         } catch (Exception e) {
           // Handle any exceptions that occur
           e.printStackTrace();

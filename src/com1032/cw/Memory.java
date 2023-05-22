@@ -193,24 +193,24 @@ public class Memory {
     }
     
     public void runMemoryTests(Process process) throws Exception {
-      // Test 1: Check that the total memory size is a positive value.
-      System.out.println("[Test 1: Total memory size should be a positive value]");
-      System.out.println("[Total Memory Size: " + total_size + "]");
-      if (total_size <= 0) {
-          throw new Exception("Total memory size must be a positive value");
-      } else {
-          System.out.println("Test 1 complete. No errors found.");
-      }
-      
-      // Test 2: Check that the segment size is not larger than total memory size.
+      // Test 1: Check that the segment size after resizing is greater than or equal to 0.
+      System.out.println("[Test 1: Segment size after resizing should be greater than or equal to 0]");
       for (Segment segment : process.getSegments()) {
-          System.out.println("\n[Test 2, Segment ID " + segment.getId() + "]");
-          if (segment.getSize() > total_size) {
-              throw new IllegalArgumentException("Segment size exceeds total memory size.");
+          System.out.println("[Segment ID: " + segment.getId() + ", Resized Size: " + segment.getSize() + "]");
+          if (segment.getSize() < 0) {
+              throw new Exception("Segment size after resizing cannot be negative");
           } else {
-              System.out.println("Test 2 complete. No errors found.");
+              System.out.println("Test 1 complete. No errors found.");
           }
       }
-  }
 
+      // Test 2: Check that the process ID is a positive value.
+      System.out.println("\n[Test 2: Process ID should be a positive value]");
+      System.out.println("[Process ID: " + process.getPid() + "]");
+      if (process.getPid() <= 0) {
+          throw new Exception("Process ID must be a positive value");
+      } else {
+          System.out.println("Test 2 complete. No errors found.");
+      }
+  }
 }
