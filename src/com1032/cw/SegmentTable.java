@@ -14,13 +14,10 @@ public class SegmentTable {
     public String toString() {
         StringBuilder sb = new StringBuilder();
         sb.append("Segment Table for Process 1:\n");
-        sb.append("+----------+----------+----------------+--------+---------------+\n");
         sb.append("|   ID     |   Base   |     Limit      | Process| Valid-Invalid |\n");
-        sb.append("+----------+----------+----------------+--------+---------------+\n");
         for (Segment segment : segments) {
             sb.append(segment.toTableRow());
         }
-        sb.append("+----------+----------+----------------+--------+---------------+\n");
         return sb.toString();
     }
 
